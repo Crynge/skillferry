@@ -1,0 +1,24 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run tests (temporary directories only)
+        run: PYTHONPATH=src python3 -m unittest discover -s tests -v
+      - name: Run the sandbox demo
+        run: python3 examples/demo.py
+      - name: Validate bundled and example skills
+        run: PYTHONPATH=src python3 -m skillferry validate skills/ examples/
